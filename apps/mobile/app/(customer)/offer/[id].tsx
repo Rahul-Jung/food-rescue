@@ -1,6 +1,7 @@
 import { formatPrice, formatTimeRange, toDigits } from '@food-rescue/shared';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useEffect } from 'react';
 import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import { Badge, Button, Card, EmptyState, PriceTag, Skeleton, Text } from '../..
 import { canReserve } from '../../../src/features/detail/api';
 import { useNowPassing, useOfferDetail } from '../../../src/features/detail/hooks';
 import { OfferError, photoUrl } from '../../../src/features/offers/api';
+import { track } from '../../../src/lib/analytics';
 import { useOfferQuantity } from '../../../src/lib/realtime';
 import { useLanguageStore } from '../../../src/store/language';
 import { color, radius, space } from '../../../src/theme';
@@ -27,6 +29,10 @@ export default function OfferDetailScreen() {
   const net = useNetInfo();
   const q = useOfferDetail(id);
   const offer = q.data;
+  // T7.8 funnel: view_offer -> reserve -> paid.
+  useEffect(() => {
+    if (id) track('view_offer', { offer_id: id });
+  }, [id]);
   const live = useOfferQuantity(
     offer?.offer_kind === 'surplus' ? offer.id : null,
     offer?.quantity_left ?? null,

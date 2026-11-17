@@ -121,7 +121,31 @@
     }
   },
   "offers": {},
-  "orders": {},
+  "orders": {
+    "title": "My orders",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "empty": "No upcoming orders",
+    "emptyPast": "No past orders yet",
+    "findFood": "Find food near you",
+    "loadMore": "Load more",
+    "qtyTitle": "{{n}} × {{title}}",
+    "detailTitle": "Order details",
+    "statusLabel": "Status",
+    "timeline": "Timeline",
+    "payments": "Payments",
+    "showCode": "Show pickup code",
+    "status": {
+      "pending_payment": "Waiting for payment",
+      "paid": "Paid",
+      "collected": "Collected",
+      "no_show": "Not collected",
+      "cancelled_by_customer": "Cancelled by you",
+      "cancelled_by_vendor": "Cancelled by the shop",
+      "refunded": "Refunded",
+      "expired_hold": "Hold ended"
+    }
+  },
   "wallet": {},
   "errors": {
     "UNKNOWN": "Something went wrong. Please try again.",
@@ -165,7 +189,14 @@
     "off": "{{pct}}% off"
   },
   "code": {
-    "label": "Pickup code {{code}}"
+    "label": "Pickup code {{code}}",
+    "title": "Your pickup code",
+    "show": "Show this code or the QR at the counter.",
+    "offline": "Saved on your phone: it works without internet.",
+    "notReady": "The pickup code appears once your payment is confirmed.",
+    "directions": "Directions",
+    "call": "Call the shop",
+    "orderDetail": "Order details"
   },
   "countdown": {
     "left": "{{time}} left",
@@ -212,7 +243,8 @@
     "nearMe": "Showing offers near you",
     "signOut": "Log out",
     "cachedItems": "Saved data on this phone: {{count}}",
-    "profile": "Profile"
+    "profile": "Profile",
+    "orders": "Orders"
   },
   "profile": {
     "soon": "Coming soon",
@@ -662,5 +694,38 @@
     "paymentsSoon": "Online payment is not switched on yet.",
     "pay": "Pay {{total}}",
     "reserve": "Reserve"
+  },
+  "payment": {
+    "verifyingTitle": "Confirming your payment",
+    "verifyingBody": "This usually takes a few seconds.",
+    "stillChecking": "Still checking with your wallet. You can close the app: we keep checking and will notify you.",
+    "verifyError": "We couldn't load this order.",
+    "refundTitle": "Your payment will be refunded",
+    "refundBody": "Your hold had ended and the food was gone, so the full amount goes back to your wallet within 7 days.",
+    "holdGone": "Your hold ended",
+    "failedTitle": "Payment failed",
+    "noMoneyTaken": "No money was taken.",
+    "forOrder": "Order total {{total}}",
+    "holdLeft": "Your food is still held for you",
+    "retry": "Try {{wallet}} again",
+    "switchTo": "Pay with {{wallet}} instead",
+    "backToOffer": "Back to the offer"
+  },
+  "paymentsHistory": {
+    "title": "Payment history",
+    "empty": "No payments yet",
+    "status": {
+      "initiated": "Started",
+      "verified": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "partially_refunded": "Partly refunded"
+    },
+    "refund": "Refund {{amount}}: {{status}}",
+    "refundStatus": {
+      "requested": "Requested",
+      "done": "Refunded",
+      "failed": "Failed"
+    }
   }
 }

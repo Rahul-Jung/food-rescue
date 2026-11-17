@@ -21,6 +21,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-dev-client',
     'expo-secure-store',
+    'expo-web-browser',
     '@sentry/react-native/expo',
     [
       'expo-location',

@@ -20,13 +20,16 @@ export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatu
   cancelled_by_customer: ['refunded'],
   cancelled_by_vendor: ['refunded'],
   refunded: [],
-  expired_hold: [],
+  // Late money only (T7.5): a payment confirmed after the hold expired is
+  // honoured when the units are still free. payment-verify does this, nobody else.
+  expired_hold: ['paid'],
 };
 
-/** States with no outgoing move at all. */
-export const ORDER_TERMINAL_STATUSES: readonly OrderStatus[] = ORDER_STATUSES.filter(
-  (s) => ORDER_TRANSITIONS[s].length === 0,
-);
+/**
+ * End states for people: nothing they or the vendor do moves them on.
+ * (expired_hold can only be revived by late money, see above.)
+ */
+export const ORDER_TERMINAL_STATUSES: readonly OrderStatus[] = ['refunded', 'expired_hold'];
 
 /** Statuses that count as "open" (block offer or account deletion). */
 export const OPEN_ORDER_STATUSES: readonly OrderStatus[] = ['pending_payment', 'paid'];

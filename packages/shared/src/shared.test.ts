@@ -13,7 +13,9 @@ describe('order states', () => {
     expect(canTransition('collected', 'refunded')).toBe(true);
     expect(canTransition('pending_payment', 'collected')).toBe(false);
     expect(canTransition('refunded', 'paid')).toBe(false);
-    expect(canTransition('expired_hold', 'paid')).toBe(false);
+    // Late money (T7.5): honoured when units are still free.
+    expect(canTransition('expired_hold', 'paid')).toBe(true);
+    expect(canTransition('expired_hold', 'collected')).toBe(false);
   });
 
   it('treats refunded and expired_hold as terminal', () => {

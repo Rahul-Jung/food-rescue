@@ -91,15 +91,17 @@ begin
 end $$;
 
 create temp table m as select * from pg_temp.matrix();
-select is((select valid_total from m), 10, 'section 4 lists 10 allowed moves');
-select is((select valid_ok from m), 10, 'every valid move changes the status and writes one event');
-select is((select invalid_total from m), 54, '54 other moves');
-select is((select invalid_refused from m), 54, 'every invalid move is refused, nothing written');
+-- 10 moves of section 4 + expired_hold -> paid (late money, T7.5, added in 0023).
+select is((select valid_total from m), 11, 'section 4 moves + late money = 11 allowed moves');
+select is((select valid_ok from m), 11, 'every valid move changes the status and writes one event');
+select is((select invalid_total from m), 53, '53 other moves');
+select is((select invalid_refused from m), 53, 'every invalid move is refused, nothing written');
 
 -- Same table as packages/shared ORDER_TRANSITIONS.
 select ok(public.order_move_allowed('pending_payment', 'paid')
           and public.order_move_allowed('paid', 'cancelled_by_vendor')
-          and not public.order_move_allowed('expired_hold', 'paid')
+          and public.order_move_allowed('expired_hold', 'paid')
+          and not public.order_move_allowed('expired_hold', 'collected')
           and not public.order_move_allowed('refunded', 'paid'), 'spot checks of the move table');
 
 -- Paid issues a 6-digit pickup code and stamps paid_at.

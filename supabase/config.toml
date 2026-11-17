@@ -457,3 +457,12 @@ verify_jwt = false
 # (x-webhook-secret), not a user JWT.
 [functions.send-push]
 verify_jwt = false
+
+# T7.4: the wallet redirects the customer's browser here (no JWT).
+[functions.payment-return]
+verify_jwt = false
+
+# T7.4 / T7.5: called by the check-pending-payments cron with a shared secret
+# (x-webhook-secret = PAYMENT_VERIFY_SECRET), not a user JWT.
+[functions.payment-verify]
+verify_jwt = false

@@ -152,6 +152,17 @@ end $$;
 select vault.create_secret('http://host.docker.internal:54321/functions/v1/send-push', 'send_push_url');
 select vault.create_secret('local-send-push-secret', 'send_push_secret');
 
+-- T7.5 local only: check-pending-payments calls the local payment-verify
+-- function. Put the same secret in supabase/functions/.env as
+-- PAYMENT_VERIFY_SECRET. Staging and production set their own in Vault.
+select vault.create_secret('http://host.docker.internal:54321/functions/v1/payment-verify', 'payment_verify_url');
+select vault.create_secret('local-payment-verify-secret', 'payment_verify_secret');
+
+-- T7.6 local only: online payments on, against the eSewa / Khalti sandboxes.
+-- Staging and production keep them off until the merchant accounts are live (G2).
+update public.app_settings set value = 'true'
+ where key in ('payments_enabled', 'esewa_enabled', 'khalti_enabled');
+
 -- T5.1 discovery seed (local and staging): 30 approved vendors around
 -- Jawalakhel / Patan and Thamel / New Road, each with 4 surplus offers and
 -- 1 happy hour deal = 150 offers. Times are relative to the reset, so surplus
