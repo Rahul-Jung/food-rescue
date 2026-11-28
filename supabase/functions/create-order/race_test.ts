@@ -52,7 +52,10 @@ Deno.test({
 
     const call = (customer: string) =>
       db.rpc('create_order_hold', { p_customer_id: customer, p_offer_id: offer.id, p_quantity: 1 });
-    const results = await Promise.all([call(buyers[0].id), call(buyers[1].id)]);
+    const results: { error: { message: string } | null }[] = await Promise.all([
+      call(buyers[0].id),
+      call(buyers[1].id),
+    ]);
     const ok = results.filter((r) => !r.error);
     const refused = results.filter((r) => r.error);
     assertEquals(ok.length, 1);

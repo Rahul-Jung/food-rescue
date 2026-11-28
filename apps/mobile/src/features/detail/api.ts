@@ -85,12 +85,17 @@ export interface CreatedOrder {
   total: number;
   hold_expires_at: string;
   server_now: string;
+  payment_mode?: 'online' | 'at_pickup';
 }
 
 /** C-13 Reserve: the server locks the offer and holds the units for 10 minutes. */
-export async function createOrder(offerId: string, quantity: number): Promise<CreatedOrder> {
+export async function createOrder(
+  offerId: string,
+  quantity: number,
+  paymentMode: 'online' | 'at_pickup' = 'online',
+): Promise<CreatedOrder> {
   const { data, error } = await supabase.functions.invoke<CreatedOrder>('create-order', {
-    body: { offer_id: offerId, quantity },
+    body: { offer_id: offerId, quantity, payment_mode: paymentMode },
   });
   if (error || !data) {
     // A non-2xx answer carries { error, field } in its body.

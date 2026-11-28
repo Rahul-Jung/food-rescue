@@ -144,7 +144,9 @@
       "cancelled_by_vendor": "Cancelled by the shop",
       "refunded": "Refunded",
       "expired_hold": "Hold ended"
-    }
+    },
+    "payAtPickup": "Pay at pickup",
+    "cancelReason": "Reason: {{reason}}"
   },
   "wallet": {},
   "errors": {
@@ -693,7 +695,10 @@
     },
     "paymentsSoon": "Online payment is not switched on yet.",
     "pay": "Pay {{total}}",
-    "reserve": "Reserve"
+    "reserve": "Reserve",
+    "payAtPickup": "Pay at pickup",
+    "payAtPickupBody": "You pay the shop when you collect. Your pickup code comes now.",
+    "reserveCash": "Reserve, pay {{total}} at pickup"
   },
   "payment": {
     "verifyingTitle": "Confirming your payment",
@@ -727,5 +732,65 @@
       "done": "Refunded",
       "failed": "Failed"
     }
+  },
+  "vendorOrders": {
+    "title": "Today's pickups",
+    "tabs": {
+      "waiting": "Waiting",
+      "collected": "Collected",
+      "missed": "Missed"
+    },
+    "empty": {
+      "waiting": "No pickups waiting",
+      "collected": "Nothing collected yet today",
+      "missed": "No missed pickups"
+    },
+    "collectCash": "Pay at pickup: collect {{total}}",
+    "confirm": "Confirm",
+    "scan": "Scan pickup code",
+    "newOrderTitle": "New order ({{count}})",
+    "newOrderBody": "Open Today's pickups to see it.",
+    "confirmTitle": "Confirm pickup",
+    "scanQr": "Scan QR",
+    "typeCode": "Type code",
+    "cameraNeeded": "Allow the camera to scan the customer’s QR code, or type the 6 digits.",
+    "allowCamera": "Allow camera",
+    "collected": "Collected",
+    "codeInvalidTries": "That code is not right. {{n}} tries left.",
+    "codeLockedUntil": "Too many wrong tries. Try again after {{time}}.",
+    "willSync": "Saved. Will sync when online",
+    "willSyncBody": "You are offline. This pickup is saved on the phone and confirmed as soon as you are back online.",
+    "offlineHint": "You are offline. Confirms are saved and sent later.",
+    "next": "Next customer",
+    "cancelled": "Order cancelled. The customer gets a full refund. Strikes in 30 days: {{n}} of {{limit}}.",
+    "cancelOrder": "Cancel this order",
+    "cancelTitle": "Cancel this order?",
+    "cancelWarning": "The customer gets a full refund and your shop gets a strike. 3 strikes in 30 days puts your account under review.",
+    "reason": "Reason (the customer sees it)",
+    "reasonHint": "For example: ran out of momo",
+    "cancelConfirm": "Cancel order and refund"
+  },
+  "cancel": {
+    "open": "Cancel order",
+    "title": "Cancel this order?",
+    "refundBody": "You get a full refund of {{total}} to the wallet you paid with, within 7 days.",
+    "noPaymentBody": "You have not paid yet, so nothing is charged.",
+    "until": "You can cancel with a refund until {{time}}.",
+    "confirm": "Yes, cancel",
+    "tooLateBody": "Your order stays and there is no refund. Please pick it up at the shop."
+  },
+  "refund": {
+    "view": "Refund status",
+    "title": "Refund status",
+    "none": "No refund on this order.",
+    "toWallet": "Back to your {{wallet}} wallet",
+    "failed": "We are checking this refund. Our team will contact you.",
+    "stage": {
+      "requested": "Requested",
+      "processing": "Processing",
+      "refunded": "Refunded"
+    },
+    "doneAt": "Refunded on {{time}}",
+    "within": "Refunds reach your wallet within 7 days."
   }
 }

@@ -466,3 +466,8 @@ verify_jwt = false
 # (x-webhook-secret = PAYMENT_VERIFY_SECRET), not a user JWT.
 [functions.payment-verify]
 verify_jwt = false
+
+# T8.3: called through pg_net for every new refund request with a shared
+# secret (x-webhook-secret = ISSUE_REFUND_SECRET), not a user JWT.
+[functions.issue-refund]
+verify_jwt = false

@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 const BUILT: Record<string, string> = {
   Dashboard: '/',
   Vendors: '/vendors',
+  Orders: '/orders',
+  Refunds: '/refunds',
   Featured: '/featured',
 };
 

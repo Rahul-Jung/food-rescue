@@ -57,7 +57,7 @@ returns public.orders language sql as $$
 $$;
 
 -- Apps cannot call it; only create-order (service role) does.
-select ok(not has_function_privilege('authenticated', 'public.create_order_hold(uuid, uuid, int)', 'execute'),
+select ok(not has_function_privilege('authenticated', 'public.create_order_hold(uuid, uuid, int, text)', 'execute'),
           'create_order_hold is service role only');
 
 -- A good order: snapshot, hold, reservation, first event.

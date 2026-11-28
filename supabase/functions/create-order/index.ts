@@ -48,6 +48,7 @@ Deno.serve(async (req) => {
     p_customer_id: user.id,
     p_offer_id: parsed.value.offerId,
     p_quantity: parsed.value.quantity,
+    p_payment_mode: parsed.value.paymentMode,
   });
   if (error) {
     const mapped = mapDbError(error.message);
@@ -61,10 +62,12 @@ Deno.serve(async (req) => {
     total: number;
     hold_expires_at: string;
     status: string;
+    payment_mode: string;
   };
   return json(200, {
     order_id: order.id,
     status: order.status,
+    payment_mode: order.payment_mode,
     quantity: order.quantity,
     unit_price: order.unit_price,
     total: order.total,

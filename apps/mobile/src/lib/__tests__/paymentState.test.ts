@@ -1,4 +1,42 @@
-﻿import { holdUntil, isFreshPending, verifyState } from '../paymentState';
+﻿import { cancelState, holdUntil, isFreshPending, refundStage, verifyState } from '../paymentState';
+
+describe('cancelState (C-18, BR5)', () => {
+  const at = (minutesBeforeStart: number) => ({
+    status: 'paid' as const,
+    server_now: '2026-11-28T10:00:00Z',
+    cancel_window_minutes: 60,
+    offer: {
+      pickup_start: new Date(
+        Date.parse('2026-11-28T10:00:00Z') + minutesBeforeStart * 60_000,
+      ).toISOString(),
+    },
+  });
+  const loaded = Date.parse('2026-11-28T08:00:00Z'); // phone clock is 2 h off; only the gap counts
+
+  it('61 min before pickup start: refund', () => {
+    expect(cancelState(at(61), loaded, loaded)).toBe('refund');
+  });
+  it('59 min before pickup start: too late (CANCEL_WINDOW_PASSED)', () => {
+    expect(cancelState(at(59), loaded, loaded)).toBe('too_late');
+  });
+  it('time passing on the phone moves it past the window', () => {
+    expect(cancelState(at(61), loaded + 2 * 60_000, loaded)).toBe('too_late');
+  });
+  it('only paid orders can be cancelled', () => {
+    expect(cancelState({ ...at(120), status: 'collected' }, loaded, loaded)).toBe(
+      'not_cancellable',
+    );
+  });
+});
+
+describe('refundStage (C-19)', () => {
+  it('Requested, Processing (manual queue), Refunded, Failed', () => {
+    expect(refundStage({ status: 'requested', manual: false })).toBe('requested');
+    expect(refundStage({ status: 'requested', manual: true })).toBe('processing');
+    expect(refundStage({ status: 'done', manual: true })).toBe('refunded');
+    expect(refundStage({ status: 'failed', manual: false })).toBe('failed');
+  });
+});
 
 describe('verifyState (C-14)', () => {
   it('paid order goes to the pickup code', () => {

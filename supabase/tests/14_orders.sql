@@ -159,9 +159,12 @@ select ok(exists (select 1 from public.order_events where order_id = (select id 
 select is((select count(*)::int from public.vendor_orders), 0, 'customers see nothing in vendor_orders');
 select tests.clear_authentication();
 
--- Vendor: no direct read of orders; vendor_orders with a short name only.
+-- Vendor: reads only its own order rows (0025 adds this for the orders:vendor_id
+-- Realtime channel, section 6); names come only through vendor_orders.
 select tests.authenticate_as((select id from ids where name = 'v_owner'));
-select is((select count(*)::int from public.orders), 0, 'vendor does not read orders directly');
+select is((select count(*)::int from public.orders
+            where vendor_id is distinct from (select id from public.vendors where owner_id = auth.uid())), 0,
+          'vendor reads no other vendor''s orders');
 select is((select customer_name from public.vendor_orders where id = (select id from ids where name = 'pending')),
           'Sita S.', 'vendor sees first name + last initial');
 select ok(not exists (select 1 from information_schema.columns

@@ -536,14 +536,17 @@ export type Database = {
           paid_at: string | null;
           payment_mode: string;
           quantity: number;
+          reminder_sent_at: string | null;
           status: Database['public']['Enums']['order_status'];
           total: number;
           unit_price: number;
           updated_at: string;
           vendor_id: string;
           notify_order_paid: undefined | null;
+          release_order_money: undefined | null;
+          return_order_units: undefined | null;
         };
-        ComputedFields: 'notify_order_paid';
+        ComputedFields: 'notify_order_paid' | 'release_order_money' | 'return_order_units';
         Insert: {
           cancel_reason?: string | null;
           cancelled_at?: string | null;
@@ -561,6 +564,7 @@ export type Database = {
           paid_at?: string | null;
           payment_mode?: string;
           quantity: number;
+          reminder_sent_at?: string | null;
           status?: Database['public']['Enums']['order_status'];
           total: number;
           unit_price: number;
@@ -584,6 +588,7 @@ export type Database = {
           paid_at?: string | null;
           payment_mode?: string;
           quantity?: number;
+          reminder_sent_at?: string | null;
           status?: Database['public']['Enums']['order_status'];
           total?: number;
           unit_price?: number;
@@ -805,6 +810,8 @@ export type Database = {
           created_at: string;
           done_at: string | null;
           id: string;
+          last_error: string | null;
+          manual: boolean;
           order_id: string;
           payment_id: string;
           provider_ref: string | null;
@@ -819,6 +826,8 @@ export type Database = {
           created_at?: string;
           done_at?: string | null;
           id?: string;
+          last_error?: string | null;
+          manual?: boolean;
           order_id: string;
           payment_id: string;
           provider_ref?: string | null;
@@ -832,6 +841,8 @@ export type Database = {
           created_at?: string;
           done_at?: string | null;
           id?: string;
+          last_error?: string | null;
+          manual?: boolean;
           order_id?: string;
           payment_id?: string;
           provider_ref?: string | null;
@@ -867,6 +878,60 @@ export type Database = {
             columns: ['requested_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      strikes: {
+        Row: {
+          created_at: string;
+          id: string;
+          order_id: string | null;
+          reason: string;
+          vendor_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          order_id?: string | null;
+          reason: string;
+          vendor_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          order_id?: string | null;
+          reason?: string;
+          vendor_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'strikes_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'strikes_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendor_orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'strikes_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'strikes_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors_public';
             referencedColumns: ['id'];
           },
         ];
@@ -1274,9 +1339,94 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_complete_refund: {
+        Args: { p_provider_ref: string; p_refund_id: string };
+        Returns: {
+          amount: number;
+          created_at: string;
+          done_at: string | null;
+          id: string;
+          last_error: string | null;
+          manual: boolean;
+          order_id: string;
+          payment_id: string;
+          provider_ref: string | null;
+          reason: string;
+          requested_by: string | null;
+          status: Database['public']['Enums']['refund_status'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'refunds';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_force_order_status: {
+        Args: {
+          p_order_id: string;
+          p_reason: string;
+          p_to: Database['public']['Enums']['order_status'];
+        };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          code: string | null;
+          code_attempts: number;
+          code_locked_until: string | null;
+          collected_at: string | null;
+          commission_rate_bp: number;
+          created_at: string;
+          customer_id: string;
+          hold_expires_at: string | null;
+          id: string;
+          offer_id: string;
+          paid_at: string | null;
+          payment_mode: string;
+          quantity: number;
+          reminder_sent_at: string | null;
+          status: Database['public']['Enums']['order_status'];
+          total: number;
+          unit_price: number;
+          updated_at: string;
+          vendor_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       admin_generate_recovery_codes: { Args: Record<PropertyKey, never>; Returns: string[] };
       admin_log_login: { Args: { p_ip?: string; p_user_agent?: string }; Returns: undefined };
       admin_redeem_recovery_code: { Args: { p_code: string }; Returns: boolean };
+      admin_refund_order: {
+        Args: { p_amount: number; p_order_id: string; p_reason: string };
+        Returns: {
+          amount: number;
+          created_at: string;
+          done_at: string | null;
+          id: string;
+          last_error: string | null;
+          manual: boolean;
+          order_id: string;
+          payment_id: string;
+          provider_ref: string | null;
+          reason: string;
+          requested_by: string | null;
+          status: Database['public']['Enums']['refund_status'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'refunds';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       admin_reject_vendor: {
         Args: { p_reason: string; p_vendor_id: string };
         Returns: {
@@ -1314,6 +1464,54 @@ export type Database = {
         };
       };
       admin_require: { Args: Record<PropertyKey, never>; Returns: string };
+      admin_retry_refund: {
+        Args: { p_refund_id: string };
+        Returns: {
+          amount: number;
+          created_at: string;
+          done_at: string | null;
+          id: string;
+          last_error: string | null;
+          manual: boolean;
+          order_id: string;
+          payment_id: string;
+          provider_ref: string | null;
+          reason: string;
+          requested_by: string | null;
+          status: Database['public']['Enums']['refund_status'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'refunds';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_search_orders: {
+        Args: {
+          p_limit?: number;
+          p_q?: string;
+          p_status?: Database['public']['Enums']['order_status'];
+        };
+        Returns: {
+          code: string;
+          created_at: string;
+          customer_name: string;
+          customer_phone: string;
+          id: string;
+          offer_title: string;
+          paid_at: string;
+          payment_mode: string;
+          pickup_end: string;
+          pickup_start: string;
+          quantity: number;
+          status: Database['public']['Enums']['order_status'];
+          total: number;
+          vendor_id: string;
+          vendor_name: string;
+        }[];
+      };
       admin_set_commission: {
         Args: { p_free_until: string; p_rate_bp: number; p_reason?: string; p_vendor_id: string };
         Returns: {
@@ -1381,6 +1579,7 @@ export type Database = {
       admin_suspend_user: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
       app_setting: { Args: { p_key: string }; Returns: Json };
       app_setting_public_value: { Args: { p_key: string }; Returns: Json };
+      call_issue_refund: { Args: { p_refund_id: string }; Returns: undefined };
       caller_offer: {
         Args: { p_offer_id: string };
         Returns: {
@@ -1452,6 +1651,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cancel_order: { Args: { p_order_id: string }; Returns: Json };
       check_can_go_live: {
         Args: {
           o: Omit<
@@ -1506,6 +1706,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      commission_for: { Args: { p_rate_bp: number; p_total: number }; Returns: number };
       confirm_offer_images: {
         Args: { p_offer_id: string; p_positions: number[] };
         Returns: {
@@ -1522,6 +1723,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      confirm_pickup: { Args: { p_code?: string; p_order_id?: string }; Returns: Json };
       create_offer: {
         Args: { p_offer: Json };
         Returns: {
@@ -1558,7 +1760,12 @@ export type Database = {
         };
       };
       create_order_hold: {
-        Args: { p_customer_id: string; p_offer_id: string; p_quantity: number };
+        Args: {
+          p_customer_id: string;
+          p_offer_id: string;
+          p_payment_mode?: string;
+          p_quantity: number;
+        };
         Returns: {
           cancel_reason: string | null;
           cancelled_at: string | null;
@@ -1576,6 +1783,7 @@ export type Database = {
           paid_at: string | null;
           payment_mode: string;
           quantity: number;
+          reminder_sent_at: string | null;
           status: Database['public']['Enums']['order_status'];
           total: number;
           unit_price: number;
@@ -1598,6 +1806,7 @@ export type Database = {
         Args: { p_payment_id: string; p_raw?: Json };
         Returns: Database['public']['Enums']['payment_status'];
       };
+      fail_refund: { Args: { p_error: string; p_refund_id: string }; Returns: undefined };
       generate_pickup_code: { Args: { p_vendor_id: string }; Returns: string };
       is_deal_live: { Args: { p_at?: string; p_offer_id: string }; Returns: boolean };
       is_valid_profile_name: { Args: { p_name: string }; Returns: boolean };
@@ -1622,6 +1831,8 @@ export type Database = {
           error: true;
         } & 'the function public.lng with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
+      mark_no_shows: { Args: Record<PropertyKey, never>; Returns: number };
+      mark_refund_manual: { Args: { p_error: string; p_refund_id: string }; Returns: undefined };
       my_order: { Args: { p_order_id: string }; Returns: Json };
       my_orders: {
         Args: { p_before?: string; p_limit?: number; p_tab: string };
@@ -1731,13 +1942,58 @@ export type Database = {
       order_visible_to: { Args: { p_order_id: string }; Returns: boolean };
       otp_send_allowed: { Args: { p_phone: string }; Returns: boolean };
       payment_for_verify: { Args: { p_payment_id: string }; Returns: Json };
+      pickup_reminders: { Args: Record<PropertyKey, never>; Returns: number };
       raise_offer_check: { Args: { p_constraint: string }; Returns: undefined };
+      recount_strikes: { Args: { p_vendor_id: string }; Returns: number };
       recovery_code_hash: { Args: { p_code: string }; Returns: string };
+      refund_for_issue: { Args: { p_refund_id: string }; Returns: Json };
       register_push_token: {
         Args: { p_expo_token: string; p_platform: string };
         Returns: undefined;
       };
       release_holds: { Args: Record<PropertyKey, never>; Returns: number };
+      release_order_money: {
+        Args: {
+          o: Omit<
+            Database['public']['Tables']['orders']['Row'],
+            Database['public']['Tables']['orders']['ComputedFields']
+          >;
+        };
+        Returns: undefined;
+      };
+      request_refund: {
+        Args: { p_amount: number; p_order_id: string; p_reason: string; p_requested_by: string };
+        Returns: {
+          amount: number;
+          created_at: string;
+          done_at: string | null;
+          id: string;
+          last_error: string | null;
+          manual: boolean;
+          order_id: string;
+          payment_id: string;
+          provider_ref: string | null;
+          reason: string;
+          requested_by: string | null;
+          status: Database['public']['Enums']['refund_status'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'refunds';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      return_order_units: {
+        Args: {
+          o: Omit<
+            Database['public']['Tables']['orders']['Row'],
+            Database['public']['Tables']['orders']['ComputedFields']
+          >;
+        };
+        Returns: undefined;
+      };
       search_query: { Args: { p_q: string }; Returns: unknown };
       set_offer_status: {
         Args: { p_offer_id: string; p_status: Database['public']['Enums']['offer_status'] };
@@ -1779,6 +2035,30 @@ export type Database = {
         Args: { p_amount: number; p_payment_id: string; p_provider_txn_id: string; p_raw?: Json };
         Returns: Json;
       };
+      settle_refund: {
+        Args: { p_actor?: string; p_provider_ref: string; p_refund_id: string };
+        Returns: {
+          amount: number;
+          created_at: string;
+          done_at: string | null;
+          id: string;
+          last_error: string | null;
+          manual: boolean;
+          order_id: string;
+          payment_id: string;
+          provider_ref: string | null;
+          reason: string;
+          requested_by: string | null;
+          status: Database['public']['Enums']['refund_status'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'refunds';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       short_name: { Args: { p_full_name: string }; Returns: string };
       start_payment: {
         Args: {
@@ -1808,6 +2088,7 @@ export type Database = {
         };
       };
       start_vendor_signup: { Args: Record<PropertyKey, never>; Returns: string };
+      strike_check: { Args: Record<PropertyKey, never>; Returns: number };
       submit_vendor_application: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1868,6 +2149,7 @@ export type Database = {
           paid_at: string | null;
           payment_mode: string;
           quantity: number;
+          reminder_sent_at: string | null;
           status: Database['public']['Enums']['order_status'];
           total: number;
           unit_price: number;
@@ -1983,6 +2265,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      vendor_cancel_order: { Args: { p_order_id: string; p_reason: string }; Returns: Json };
       vendor_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       vendor_is_approved: { Args: { p_vendor_id: string }; Returns: boolean };
       vendor_is_featured: { Args: { p_at?: string; p_vendor_id: string }; Returns: boolean };

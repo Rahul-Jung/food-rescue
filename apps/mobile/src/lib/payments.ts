@@ -47,6 +47,10 @@ export interface MyOrder {
   created_at: string;
   code: string | null;
   server_now: string;
+  payment_mode: 'online' | 'at_pickup';
+  cancel_window_minutes: number;
+  cancel_reason: string | null;
+  refunds: OrderRefund[];
   offer: {
     id: string;
     title: string;
@@ -66,6 +70,15 @@ export interface MyOrder {
   };
   events: OrderEvent[];
   payments: PaymentAttempt[];
+}
+
+export interface OrderRefund {
+  id: string;
+  amount: number;
+  status: 'requested' | 'done' | 'failed';
+  manual: boolean;
+  created_at: string;
+  done_at: string | null;
 }
 
 export interface OrderListItem {
@@ -177,9 +190,28 @@ export function clearPendingPayment() {
   appStorage.remove(PENDING_KEY);
 }
 
-// --- what C-14 shows (pure, in paymentState.ts) -------------------------------------
+// --- what C-14 / C-18 / C-19 show (pure, in paymentState.ts) -------------------------
 
-export { holdUntil, verifyState, type VerifyState } from './paymentState';
+export {
+  cancelState,
+  holdUntil,
+  refundStage,
+  verifyState,
+  type CancelState,
+  type RefundStage,
+  type VerifyState,
+} from './paymentState';
+
+/** C-18 cancel (BR5): the server decides refund or CANCEL_WINDOW_PASSED. */
+export async function cancelOrder(orderId: string) {
+  const { data, error } = await supabase.rpc('cancel_order', { p_order_id: orderId });
+  if (error) throw toAppError(error);
+  return data as {
+    order_id: string;
+    status: string;
+    refund: { id: string; amount: number } | null;
+  };
+}
 
 // --- reads (my_order, my_orders, my_payments) ---------------------------------------
 
