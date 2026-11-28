@@ -26,6 +26,36 @@ export const KHALTI_URLS = {
   live: 'https://khalti.com/api/v2/',
 } as const;
 
+/**
+ * Refund API (docs.khalti.com/api/refund, checked 2026-11-28):
+ * POST {host}/api/merchant-transaction/{transaction_id}/refund/ with
+ * "Key <secret>"; no body = full refund, { amount } (paisa) = partial.
+ * transaction_id is the one Khalti's lookup returned (payments.provider_txn_id).
+ */
+export async function khaltiRefund(
+  cfg: KhaltiConfig,
+  transactionId: string,
+  amountPaisa: number | null,
+  fetchFn: FetchLike,
+): Promise<{ ok: boolean; status: number; body: unknown }> {
+  const host = cfg.baseUrl.replace(/\/api\/v2\/?$/, '');
+  const res = await fetchFn(
+    `${host}/api/merchant-transaction/${encodeURIComponent(transactionId)}/refund/`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Key ${cfg.secretKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(amountPaisa === null ? {} : { amount: amountPaisa }),
+    },
+  );
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // keep null
+  }
+  return { ok: res.ok, status: res.status, body };
+}
+
 /** Khalti's minimum: Rs 10. */
 export const KHALTI_MIN_PAISA = 1000;
 

@@ -7,6 +7,8 @@ export type RuleError = 'VALIDATION_FAILED';
 export interface OrderRequest {
   offerId: string;
   quantity: number;
+  /** T8.6: 'at_pickup' only works while pay_at_pickup_enabled is on (checked in the database). */
+  paymentMode: 'online' | 'at_pickup';
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,7 +32,11 @@ export function parseOrderRequest(
   ) {
     return { ok: false, error: 'VALIDATION_FAILED', field: 'quantity' };
   }
-  return { ok: true, value: { offerId: offerId.toLowerCase(), quantity } };
+  const mode = b.payment_mode ?? 'online';
+  if (mode !== 'online' && mode !== 'at_pickup') {
+    return { ok: false, error: 'VALIDATION_FAILED', field: 'payment_mode' };
+  }
+  return { ok: true, value: { offerId: offerId.toLowerCase(), quantity, paymentMode: mode } };
 }
 
 /** Error codes create_order_hold raises, with the HTTP status the app gets. */

@@ -1,5 +1,5 @@
 import { formatPrice, toDigits } from '@food-rescue/shared';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -12,9 +12,10 @@ import { useLanguageStore } from '../../../src/store/language';
 import { color, space } from '../../../src/theme';
 
 /**
- * V-06 Dashboard (today), first version (T4.8): active offers, live deals,
- * rating placeholder and the strikes warning, from vendor_dashboard. Pickups,
- * collected and balances fill in when orders and the wallet arrive (S6).
+ * V-06 Dashboard (today): active offers, live deals, pickups today, collected
+ * today, available and pending balance (real since T8.1), rating placeholder
+ * (reviews come in S10) and the strikes warning, from vendor_dashboard. Links
+ * to V-13 Today's pickups and V-14 scan.
  * Served at /vendor because the customer home owns "/".
  */
 export default function VendorDashboardScreen() {
@@ -85,11 +86,20 @@ export default function VendorDashboardScreen() {
             />
           </View>
         </View>
-        <Text variant="caption" color="grey700">
-          {t('dashboard.comingSoon')}
-        </Text>
-
-        <Button label={t('vendorOffers.newOffer')} onPress={() => router.push('/offers/new')} />
+        <Button
+          label={t('vendorOrders.title')}
+          onPress={() => router.push('/vendor/orders' as Href)}
+        />
+        <Button
+          variant="secondary"
+          label={t('vendorOrders.scan')}
+          onPress={() => router.push('/vendor/orders/confirm' as Href)}
+        />
+        <Button
+          variant="secondary"
+          label={t('vendorOffers.newOffer')}
+          onPress={() => router.push('/offers/new')}
+        />
         <Button
           variant="secondary"
           label={t('vendorOffers.title')}

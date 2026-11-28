@@ -42,6 +42,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
+    [
+      'expo-camera',
+      {
+        // T8.2 V-14: vendors scan the customer's pickup QR code.
+        cameraPermission: 'Food Rescue uses the camera to scan pickup QR codes.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
     // react-native-maps (V-03, C-07): Google Maps on Android with a key
     // restricted to the package + SHA-1; iOS uses Apple Maps (free).
     [

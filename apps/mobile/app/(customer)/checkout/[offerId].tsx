@@ -48,6 +48,8 @@ export default function CheckoutScreen() {
   const live = useOfferQuantity(offer?.id, offer?.quantity_left ?? null);
   const [qty, setQty] = useState(1);
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  // T8.6: pay at pickup (only while pay_at_pickup_enabled is on).
+  const [cash, setCash] = useState(false);
   const [order, setOrder] = useState<(CreatedOrder & { until: Date; shownTotal: number }) | null>(
     null,
   );
@@ -98,6 +100,7 @@ export default function CheckoutScreen() {
     (w) => s[`${w}_enabled`] === true,
   );
 
+  const cashOn = s.pay_at_pickup_enabled === true;
   const left = live.quantityLeft ?? offer.quantity_left ?? 0;
   const price = live.price ?? offer.price ?? 0;
   const max = Math.max(1, Math.min(left, maxPerOrder));
@@ -122,6 +125,22 @@ export default function CheckoutScreen() {
       router.replace({ pathname: '/checkout/verify', params: { order: order.order_id } });
     } catch (e) {
       setError(t(`errors.${toAppError(e).code}`));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Pay at pickup: the order is paid at once with a code; the shop takes the money.
+  const reserveCash = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const o = await createOrder(offer.id, quantity, 'at_pickup');
+      track('reserve', { quantity, total: o.total, payment_mode: 'at_pickup' });
+      router.replace({ pathname: '/orders/[id]/code', params: { id: o.order_id } });
+    } catch (e) {
+      setError(t(`errors.${e instanceof OfferError ? e.code : 'UNKNOWN'}`));
+      void q.refetch();
     } finally {
       setBusy(false);
     }
@@ -222,12 +241,30 @@ export default function CheckoutScreen() {
               <Chip
                 key={w}
                 label={t(`checkout.wallets.${w}`)}
-                selected={wallet === w}
-                onPress={() => setWallet(w)}
+                selected={!cash && wallet === w}
+                onPress={() => {
+                  setCash(false);
+                  setWallet(w);
+                }}
               />
             ))}
+            {cashOn && !holding ? (
+              <Chip
+                label={t('checkout.payAtPickup')}
+                selected={cash}
+                onPress={() => {
+                  setCash(true);
+                  setWallet(null);
+                }}
+              />
+            ) : null}
           </View>
-          {!paymentsOn || wallets.length === 0 ? (
+          {cash ? (
+            <Text variant="caption" color="grey700">
+              {t('checkout.payAtPickupBody')}
+            </Text>
+          ) : null}
+          {!cash && (!paymentsOn || wallets.length === 0) ? (
             <Text variant="caption" color="grey700">
               {t('checkout.paymentsSoon')}
             </Text>
@@ -252,6 +289,13 @@ export default function CheckoutScreen() {
             loading={busy}
             disabled={offline || !paymentsOn || !wallet || !wallets.includes(wallet)}
             onPress={() => void pay()}
+          />
+        ) : cash ? (
+          <Button
+            label={t('checkout.reserveCash', { total: fmt(shownTotal) })}
+            loading={busy}
+            disabled={offline || !bookable}
+            onPress={() => void reserveCash()}
           />
         ) : (
           <Button

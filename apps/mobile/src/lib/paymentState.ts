@@ -40,6 +40,43 @@ export function holdUntil(
   );
 }
 
+/**
+ * C-18 cancel sheet (BR5): by the server's clock, a paid order may be
+ * cancelled with a full refund until cancel_window_minutes before pickup
+ * start; after that the server refuses (CANCEL_WINDOW_PASSED).
+ */
+export type CancelState = 'refund' | 'too_late' | 'not_cancellable';
+
+export function cancelState(
+  order: {
+    status: OrderStatus;
+    server_now: string;
+    cancel_window_minutes: number;
+    offer: { pickup_start: string | null };
+  },
+  phoneNow = Date.now(),
+  loadedAt = phoneNow,
+): CancelState {
+  if (order.status !== 'paid' || !order.offer.pickup_start) return 'not_cancellable';
+  // Server time now = server time when loaded + time passed on the phone since.
+  const serverNow = new Date(order.server_now).getTime() + (phoneNow - loadedAt);
+  const deadline =
+    new Date(order.offer.pickup_start).getTime() - order.cancel_window_minutes * 60_000;
+  return serverNow <= deadline ? 'refund' : 'too_late';
+}
+
+/** C-19 refund steps: Requested -> Processing (manual queue) -> Refunded. */
+export type RefundStage = 'requested' | 'processing' | 'refunded' | 'failed';
+
+export function refundStage(r: {
+  status: 'requested' | 'done' | 'failed';
+  manual: boolean;
+}): RefundStage {
+  if (r.status === 'done') return 'refunded';
+  if (r.status === 'failed') return 'failed';
+  return r.manual ? 'processing' : 'requested';
+}
+
 /** A saved "payment in progress" is only worth resuming for a day. */
 export function isFreshPending(at: number, now = Date.now()): boolean {
   return Number.isFinite(at) && now - at <= 24 * 60 * 60_000;

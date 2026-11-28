@@ -6,8 +6,12 @@ import { hasSupabaseConfig, supabaseServer } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
+/** app_settings strike_limit default (BR6). */
+const STRIKE_LIMIT = 3;
+
 const FILTERS = [
   { key: 'queue', label: 'Needs review' },
+  { key: 'strikes', label: '3+ strikes' },
   { key: 'submitted', label: 'Submitted' },
   { key: 'approved', label: 'Approved' },
   { key: 'rejected', label: 'Rejected' },
@@ -51,12 +55,17 @@ export default async function VendorsPage({
   const all = (data ?? []) as Row[];
   // Flags compare against every vendor, not only the filtered ones.
   const flags = duplicateFlags(all);
+  // BR6: 3 strikes in 30 days (strike_limit) puts the vendor up for review.
+  const flagged = (r: Row) => r.strikes_30d >= STRIKE_LIMIT;
   const rows = all.filter((r) => {
     if (filter === 'all') return true;
-    if (filter === 'queue') return r.status === 'submitted' || r.pending_review;
+    if (filter === 'queue') return r.status === 'submitted' || r.pending_review || flagged(r);
+    if (filter === 'strikes') return flagged(r);
     return r.status === filter;
   });
-  const queueCount = all.filter((r) => r.status === 'submitted' || r.pending_review).length;
+  const queueCount = all.filter(
+    (r) => r.status === 'submitted' || r.pending_review || flagged(r),
+  ).length;
 
   return (
     <div className="max-w-6xl space-y-6">
@@ -118,7 +127,7 @@ export default async function VendorsPage({
                   </td>
                   <td className="py-2">{marks.length ? marks.join(', ') : '-'}</td>
                   <td className="py-2">
-                    {r.strikes_30d >= 3 ? `⚠ ${r.strikes_30d}` : r.strikes_30d}
+                    {flagged(r) ? `⚠ ${r.strikes_30d} · review` : r.strikes_30d}
                   </td>
                   <td className="py-2">{nptDateTime(r.updated_at)}</td>
                 </tr>

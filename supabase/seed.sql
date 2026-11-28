@@ -158,6 +158,11 @@ select vault.create_secret('local-send-push-secret', 'send_push_secret');
 select vault.create_secret('http://host.docker.internal:54321/functions/v1/payment-verify', 'payment_verify_url');
 select vault.create_secret('local-payment-verify-secret', 'payment_verify_secret');
 
+-- T8.3 local only: new refund requests call the local issue-refund function.
+-- Same secret in supabase/functions/.env as ISSUE_REFUND_SECRET.
+select vault.create_secret('http://host.docker.internal:54321/functions/v1/issue-refund', 'issue_refund_url');
+select vault.create_secret('local-issue-refund-secret', 'issue_refund_secret');
+
 -- T7.6 local only: online payments on, against the eSewa / Khalti sandboxes.
 -- Staging and production keep them off until the merchant accounts are live (G2).
 update public.app_settings set value = 'true'
