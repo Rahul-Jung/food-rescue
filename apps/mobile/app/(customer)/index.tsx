@@ -117,6 +117,11 @@ export default function Home() {
             <Text variant="button">{t('discover.map')}</Text>
           </Pressable>
         </Link>
+        <Link href={'/orders' as Href} asChild>
+          <Pressable accessibilityRole="button" style={styles.iconBtn}>
+            <Text variant="button">{t('home.orders')}</Text>
+          </Pressable>
+        </Link>
         <Link href={'/profile' as Href} asChild>
           <Pressable
             accessibilityRole="button"

@@ -1,5 +1,5 @@
 import { formatNpMobile } from '@food-rescue/shared';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +49,8 @@ export default function ProfileScreen() {
             subtitle={t('profile.settingsHint')}
             onPress={() => router.push('/settings')}
           />
-          <ListRow title={t('profile.payments')} right={soon} />
+          <ListRow title={t('orders.title')} onPress={() => router.push('/orders' as Href)} />
+          <ListRow title={t('profile.payments')} onPress={() => router.push('/payments')} />
           <ListRow title={t('profile.notifications')} right={soon} />
           <ListRow title={t('profile.help')} right={soon} />
           <ListRow title={t('profile.terms')} right={soon} />

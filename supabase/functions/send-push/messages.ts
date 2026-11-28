@@ -10,12 +10,26 @@ const TEXTS: Record<Locale, Record<string, string>> = {
     'notif.vendor_approved.body': 'You can now post food offers on Food Rescue.',
     'notif.vendor_rejected.title': 'Your application needs changes',
     'notif.vendor_rejected.body': 'Reason: {reason}. Open the app to edit and resubmit.',
+    'notif.order_paid.title': 'Payment received',
+    'notif.order_paid.body': 'Your pickup code for {offer} is ready. Show it at the counter.',
+    'notif.new_order.title': 'New order',
+    'notif.new_order.body': '{quantity} x {offer} was just paid for.',
+    'notif.payment_refund.title': 'Your payment will be refunded',
+    'notif.payment_refund.body':
+      'We could not keep your order, so the full amount goes back to your wallet within 7 days.',
   },
   ne: {
     'notif.vendor_approved.title': 'तपाईंको व्यवसाय स्वीकृत भयो',
     'notif.vendor_approved.body': 'अब तपाईं फुड रेस्क्युमा खानाका अफरहरू राख्न सक्नुहुन्छ।',
     'notif.vendor_rejected.title': 'तपाईंको आवेदनमा सुधार चाहिन्छ',
     'notif.vendor_rejected.body': 'कारण: {reason}। एप खोलेर सच्याई फेरि पठाउनुहोस्।',
+    'notif.order_paid.title': 'भुक्तानी प्राप्त भयो',
+    'notif.order_paid.body': '{offer} को पिकअप कोड तयार छ। काउन्टरमा देखाउनुहोस्।',
+    'notif.new_order.title': 'नयाँ अर्डर',
+    'notif.new_order.body': '{quantity} x {offer} को भुक्तानी भर्खरै भयो।',
+    'notif.payment_refund.title': 'तपाईंको रकम फिर्ता हुनेछ',
+    'notif.payment_refund.body':
+      'हामीले अर्डर राख्न सकेनौं, त्यसैले पूरा रकम ७ दिनभित्र तपाईंको वालेटमा फिर्ता हुनेछ।',
   },
 };
 

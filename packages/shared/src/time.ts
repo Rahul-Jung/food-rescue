@@ -88,3 +88,30 @@ export function formatTimeRange(
 ): string {
   return `${formatTime(start, locale, digits)} - ${formatTime(end, locale, digits)}`;
 }
+
+const MONTHS_EN = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** "17 Nov, 5:30 PM" / "११/१७, साँझ ५:३०" in Asia/Kathmandu (order timeline, payment history). */
+export function formatDateTime(
+  value: Date | string,
+  locale: Locale = 'en',
+  digits: Digits = 'latin',
+): string {
+  const p = nptParts(value);
+  const time = formatTime(value, locale, digits);
+  if (locale === 'ne') return `${toDigits(`${p.month}/${p.day}`, digits)}, ${time}`;
+  return `${toDigits(String(p.day), digits)} ${MONTHS_EN[p.month - 1]}, ${time}`;
+}

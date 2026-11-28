@@ -1,4 +1,4 @@
-import { formatPrice, formatTimeRange, toDigits } from '@food-rescue/shared';
+import { formatPrice, formatTimeRange, toAppError, toDigits } from '@food-rescue/shared';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -19,7 +19,9 @@ import {
 import { canReserve, createOrder, type CreatedOrder } from '../../../src/features/detail/api';
 import { useOfferDetail } from '../../../src/features/detail/hooks';
 import { OfferError } from '../../../src/features/offers/api';
+import { track } from '../../../src/lib/analytics';
 import { useAppSettings } from '../../../src/lib/appSettings';
+import { openCheckout, savePendingPayment, startPayment } from '../../../src/lib/payments';
 import { useOfferQuantity } from '../../../src/lib/realtime';
 import { useLanguageStore } from '../../../src/store/language';
 import { color, space } from '../../../src/theme';
@@ -27,6 +29,9 @@ import { color, space } from '../../../src/theme';
 type Wallet = 'esewa' | 'khalti';
 
 /**
+ * T7.6: Pay opens the wallet (payment-init + expo-web-browser auth session),
+ * then C-14 verifies.
+ *
  * C-13 Checkout (C4, BR1): quantity stepper up to what is left (and the max
  * per order), server total, eSewa or Khalti, 10:00 hold countdown, and a
  * notice when the price changed. The amount always comes from the server.
@@ -104,11 +109,30 @@ export default function CheckoutScreen() {
   const fmt = (p: number) => formatPrice(p, locale, digits);
   const holding = !!order && !holdEnded;
 
+  // T7.6: payment-init -> wallet in an auth browser session -> C-14.
+  const pay = async () => {
+    if (!order || !wallet) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const started = await startPayment(order.order_id, wallet);
+      // Saved first: if the app is killed in the wallet, the next open resumes C-14.
+      savePendingPayment({ orderId: order.order_id, provider: wallet, at: Date.now() });
+      await openCheckout(started);
+      router.replace({ pathname: '/checkout/verify', params: { order: order.order_id } });
+    } catch (e) {
+      setError(t(`errors.${toAppError(e).code}`));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const reserve = async () => {
     setError(null);
     setBusy(true);
     try {
       const o = await createOrder(offer.id, quantity);
+      track('reserve', { quantity, total: o.total });
       // Count down by the server's clock, not the phone's.
       const until = new Date(
         Date.now() + (new Date(o.hold_expires_at).getTime() - new Date(o.server_now).getTime()),
@@ -225,7 +249,9 @@ export default function CheckoutScreen() {
         {holding ? (
           <Button
             label={t('checkout.pay', { total: fmt(order!.total) })}
+            loading={busy}
             disabled={offline || !paymentsOn || !wallet || !wallets.includes(wallet)}
+            onPress={() => void pay()}
           />
         ) : (
           <Button

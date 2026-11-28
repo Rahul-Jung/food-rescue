@@ -213,6 +213,89 @@ export type Database = {
           },
         ];
       };
+      ledger_entries: {
+        Row: {
+          amount: number;
+          bucket: Database['public']['Enums']['ledger_bucket'];
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          memo: string | null;
+          order_id: string | null;
+          type: Database['public']['Enums']['ledger_type'];
+          vendor_id: string;
+          withdrawal_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          bucket: Database['public']['Enums']['ledger_bucket'];
+          created_at?: string;
+          created_by?: string | null;
+          id?: number;
+          memo?: string | null;
+          order_id?: string | null;
+          type: Database['public']['Enums']['ledger_type'];
+          vendor_id: string;
+          withdrawal_id?: string | null;
+        };
+        Update: {
+          amount?: number;
+          bucket?: Database['public']['Enums']['ledger_bucket'];
+          created_at?: string;
+          created_by?: string | null;
+          id?: number;
+          memo?: string | null;
+          order_id?: string | null;
+          type?: Database['public']['Enums']['ledger_type'];
+          vendor_id?: string;
+          withdrawal_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ledger_entries_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_entries_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_entries_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendor_orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_entries_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_entries_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors_public';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_entries_withdrawal_fk';
+            columns: ['withdrawal_id'];
+            isOneToOne: false;
+            referencedRelation: 'withdrawals';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notifications: {
         Row: {
           body_key: string;
@@ -458,8 +541,9 @@ export type Database = {
           unit_price: number;
           updated_at: string;
           vendor_id: string;
+          notify_order_paid: undefined | null;
         };
-        ComputedFields: never;
+        ComputedFields: 'notify_order_paid';
         Insert: {
           cancel_reason?: string | null;
           cancelled_at?: string | null;
@@ -566,6 +650,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      payments: {
+        Row: {
+          amount: number;
+          created_at: string;
+          id: string;
+          order_id: string;
+          pidx: string | null;
+          provider: Database['public']['Enums']['pay_provider'];
+          provider_txn_id: string | null;
+          raw_response: Json | null;
+          status: Database['public']['Enums']['payment_status'];
+          transaction_uuid: string;
+          updated_at: string;
+          verified_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          id?: string;
+          order_id: string;
+          pidx?: string | null;
+          provider: Database['public']['Enums']['pay_provider'];
+          provider_txn_id?: string | null;
+          raw_response?: Json | null;
+          status?: Database['public']['Enums']['payment_status'];
+          transaction_uuid: string;
+          updated_at?: string;
+          verified_at?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          id?: string;
+          order_id?: string;
+          pidx?: string | null;
+          provider?: Database['public']['Enums']['pay_provider'];
+          provider_txn_id?: string | null;
+          raw_response?: Json | null;
+          status?: Database['public']['Enums']['payment_status'];
+          transaction_uuid?: string;
+          updated_at?: string;
+          verified_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payments_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendor_orders';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -648,6 +793,78 @@ export type Database = {
           {
             foreignKeyName: 'push_tokens_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      refunds: {
+        Row: {
+          amount: number;
+          created_at: string;
+          done_at: string | null;
+          id: string;
+          order_id: string;
+          payment_id: string;
+          provider_ref: string | null;
+          reason: string;
+          requested_by: string | null;
+          status: Database['public']['Enums']['refund_status'];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          done_at?: string | null;
+          id?: string;
+          order_id: string;
+          payment_id: string;
+          provider_ref?: string | null;
+          reason: string;
+          requested_by?: string | null;
+          status?: Database['public']['Enums']['refund_status'];
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          done_at?: string | null;
+          id?: string;
+          order_id?: string;
+          payment_id?: string;
+          provider_ref?: string | null;
+          reason?: string;
+          requested_by?: string | null;
+          status?: Database['public']['Enums']['refund_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'refunds_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'refunds_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendor_orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'refunds_payment_id_fkey';
+            columns: ['payment_id'];
+            isOneToOne: false;
+            referencedRelation: 'payments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'refunds_requested_by_fkey';
+            columns: ['requested_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -813,6 +1030,77 @@ export type Database = {
         };
         Relationships: [];
       };
+      withdrawals: {
+        Row: {
+          account_snapshot: NonNullable<Json>;
+          amount: number;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          id: string;
+          method: Database['public']['Enums']['payout_method'];
+          paid_at: string | null;
+          reject_reason: string | null;
+          status: Database['public']['Enums']['withdrawal_status'];
+          transfer_ref: string | null;
+          updated_at: string;
+          vendor_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_snapshot: NonNullable<Json>;
+          amount: number;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          method: Database['public']['Enums']['payout_method'];
+          paid_at?: string | null;
+          reject_reason?: string | null;
+          status?: Database['public']['Enums']['withdrawal_status'];
+          transfer_ref?: string | null;
+          updated_at?: string;
+          vendor_id: string;
+        };
+        Update: {
+          account_snapshot?: NonNullable<Json>;
+          amount?: number;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          method?: Database['public']['Enums']['payout_method'];
+          paid_at?: string | null;
+          reject_reason?: string | null;
+          status?: Database['public']['Enums']['withdrawal_status'];
+          transfer_ref?: string | null;
+          updated_at?: string;
+          vendor_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'withdrawals_decided_by_fkey';
+            columns: ['decided_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors_public';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       app_settings_public: {
@@ -830,6 +1118,31 @@ export type Database = {
           value?: Json | null;
         };
         Relationships: [];
+      };
+      vendor_balances: {
+        Row: {
+          available: number | null;
+          paid_out: number | null;
+          pending: number | null;
+          vendor_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'ledger_entries_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_entries_vendor_id_fkey';
+            columns: ['vendor_id'];
+            isOneToOne: false;
+            referencedRelation: 'vendors_public';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       vendor_orders: {
         Row: {
@@ -1148,6 +1461,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      check_pending_payments: { Args: Record<PropertyKey, never>; Returns: number };
       check_surplus_times: {
         Args: { p_end: string; p_expires: string; p_start: string };
         Returns: undefined;
@@ -1280,6 +1594,10 @@ export type Database = {
       deal_next_start: { Args: { p_at?: string; p_offer_id: string }; Returns: string };
       expire_featured: { Args: Record<PropertyKey, never>; Returns: number };
       expire_offers: { Args: Record<PropertyKey, never>; Returns: Json };
+      fail_payment: {
+        Args: { p_payment_id: string; p_raw?: Json };
+        Returns: Database['public']['Enums']['payment_status'];
+      };
       generate_pickup_code: { Args: { p_vendor_id: string }; Returns: string };
       is_deal_live: { Args: { p_at?: string; p_offer_id: string }; Returns: boolean };
       is_valid_profile_name: { Args: { p_name: string }; Returns: boolean };
@@ -1303,6 +1621,41 @@ export type Database = {
         Returns: {
           error: true;
         } & 'the function public.lng with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
+      };
+      my_order: { Args: { p_order_id: string }; Returns: Json };
+      my_orders: {
+        Args: { p_before?: string; p_limit?: number; p_tab: string };
+        Returns: {
+          created_at: string;
+          hold_expires_at: string;
+          id: string;
+          offer_id: string;
+          offer_title: string;
+          offer_title_ne: string;
+          paid_at: string;
+          pickup_end: string;
+          pickup_start: string;
+          quantity: number;
+          status: Database['public']['Enums']['order_status'];
+          total: number;
+          vendor_name: string;
+        }[];
+      };
+      my_payments: {
+        Args: { p_before?: string; p_limit?: number };
+        Returns: {
+          amount: number;
+          created_at: string;
+          id: string;
+          offer_title: string;
+          offer_title_ne: string;
+          order_id: string;
+          provider: Database['public']['Enums']['pay_provider'];
+          refunds: Json;
+          status: Database['public']['Enums']['payment_status'];
+          vendor_name: string;
+          verified_at: string;
+        }[];
       };
       nearby_offers: {
         Args: {
@@ -1343,6 +1696,15 @@ export type Database = {
           vendor_type: Database['public']['Enums']['vendor_type'];
         }[];
       };
+      notify_order_paid: {
+        Args: {
+          o: Omit<
+            Database['public']['Tables']['orders']['Row'],
+            Database['public']['Tables']['orders']['ComputedFields']
+          >;
+        };
+        Returns: undefined;
+      };
       now_npt: { Args: Record<PropertyKey, never>; Returns: string };
       offer_detail: { Args: { p_offer_id: string }; Returns: Json };
       offer_open_orders: { Args: { p_offer_id: string }; Returns: number };
@@ -1358,6 +1720,7 @@ export type Database = {
       };
       offer_visible_to_customers: { Args: { p_offer_id: string }; Returns: boolean };
       order_has_verified_payment: { Args: { p_order_id: string }; Returns: boolean };
+      order_is_mine: { Args: { p_order_id: string }; Returns: boolean };
       order_move_allowed: {
         Args: {
           p_from: Database['public']['Enums']['order_status'];
@@ -1367,6 +1730,7 @@ export type Database = {
       };
       order_visible_to: { Args: { p_order_id: string }; Returns: boolean };
       otp_send_allowed: { Args: { p_phone: string }; Returns: boolean };
+      payment_for_verify: { Args: { p_payment_id: string }; Returns: Json };
       raise_offer_check: { Args: { p_constraint: string }; Returns: undefined };
       recovery_code_hash: { Args: { p_code: string }; Returns: string };
       register_push_token: {
@@ -1410,7 +1774,39 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_payment_pidx: { Args: { p_payment_id: string; p_pidx: string }; Returns: undefined };
+      settle_payment: {
+        Args: { p_amount: number; p_payment_id: string; p_provider_txn_id: string; p_raw?: Json };
+        Returns: Json;
+      };
       short_name: { Args: { p_full_name: string }; Returns: string };
+      start_payment: {
+        Args: {
+          p_customer_id: string;
+          p_order_id: string;
+          p_provider: Database['public']['Enums']['pay_provider'];
+        };
+        Returns: {
+          amount: number;
+          created_at: string;
+          id: string;
+          order_id: string;
+          pidx: string | null;
+          provider: Database['public']['Enums']['pay_provider'];
+          provider_txn_id: string | null;
+          raw_response: Json | null;
+          status: Database['public']['Enums']['payment_status'];
+          transaction_uuid: string;
+          updated_at: string;
+          verified_at: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'payments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       start_vendor_signup: { Args: Record<PropertyKey, never>; Returns: string };
       submit_vendor_application: {
         Args: Record<PropertyKey, never>;
